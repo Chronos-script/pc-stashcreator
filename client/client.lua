@@ -125,6 +125,91 @@ RegisterNetEvent('pc-stashcreator:client:AddStash', function(stash)
     CreateStashTargetZone(stash)
 end)
 
+--- Removes one stash from local cache and qb-target zone.
+--- Called when an admin deletes a stash from the stash list panel.
+RegisterNetEvent('pc-stashcreator:client:RemoveStash', function(stashId)
+    if type(stashId) ~= 'string' or stashId == '' then return end
+
+    local stash = RegisteredStashes[stashId]
+    if stash and CreatedZones[stashId] then
+        exports['qb-target']:RemoveZone('pcstash_' .. stashId)
+        CreatedZones[stashId] = nil
+    end
+
+    RegisteredStashes[stashId] = nil
+end)
+
+--- Renders an admin-only list of all created stashes in an ox_lib context.
+--- The list includes type, slots, weight, job restriction and world coords.
+RegisterNetEvent('pc-stashcreator:client:ShowStashList', function(stashes)
+    if type(stashes) ~= 'table' then return end
+
+    if #stashes == 0 then
+        lib.notify({ type = 'inform', description = 'No stash has been created yet.' })
+        return
+    end
+
+    local options = {}
+
+    for i = 1, #stashes do
+        local stash = stashes[i]
+        local coords = stash.coords or { x = 0.0, y = 0.0, z = 0.0 }
+        local job = (stash.jobRestriction and stash.jobRestriction ~= '') and stash.jobRestriction or 'none'
+
+        options[#options + 1] = {
+            title = ('%s (%s)'):format(stash.name or 'Unnamed', stash.type or 'unknown'),
+            description = ('ID: %s | Slots: %s | Weight: %s | Job: %s | XYZ: %.2f, %.2f, %.2f')
+                :format(
+                    tostring(stash.id or 'n/a'),
+                    tostring(stash.slots or 'n/a'),
+                    tostring(stash.weight or 'n/a'),
+                    tostring(job),
+                    tonumber(coords.x) or 0.0,
+                    tonumber(coords.y) or 0.0,
+                    tonumber(coords.z) or 0.0
+                ),
+            icon = 'box-open',
+            onSelect = function()
+                local action = lib.inputDialog('Stash actions', {
+                    {
+                        type = 'select',
+                        label = ('Action for %s'):format(stash.name or stash.id),
+                        required = true,
+                        options = {
+                            { value = 'delete', label = 'Delete stash' },
+                        },
+                    },
+                })
+
+                if not action or action[1] ~= 'delete' then return end
+
+                local confirm = lib.alertDialog({
+                    header = 'Delete stash',
+                    content = ('Do you really want to delete "%s"? This also removes DB row(s).'):format(stash.name or stash.id),
+                    centered = true,
+                    cancel = true,
+                    labels = {
+                        confirm = 'Delete',
+                        cancel = 'Cancel',
+                    },
+                })
+
+                if confirm == 'confirm' then
+                    TriggerServerEvent('pc-stashcreator:server:DeleteStash', stash.id)
+                end
+            end,
+        }
+    end
+
+    lib.registerContext({
+        id = 'pc_stashcreator_stash_list',
+        title = ('Created stashes (%d)'):format(#stashes),
+        options = options,
+    })
+
+    lib.showContext('pc_stashcreator_stash_list')
+end)
+
 -- =====================================================================
 -- ADMIN COMMAND — STASH CREATOR PANEL
 -- =====================================================================
@@ -185,9 +270,9 @@ RegisterCommand(Config.Command, function()
     local jobRestriction = (input[5] and input[5] ~= '') and input[5] or nil
 
     -- ── Step 2: world coordinate picker ───────────────────────────────
-    lib.notify({ type = 'inform', description = 'Click on a location in the world to place the stash.' })
+    lib.notify({ type = 'inform', description = '[E] - On a location in the world to place the stash.' })
 
-    exports['pc-advencedcoords']:selectCoords(function(coords)
+    exports['pc-advancedcoords']:selectCoords(function(coords)
         if not coords then
             lib.notify({ type = 'error', description = 'Coordinate selection cancelled.' })
             return
@@ -204,6 +289,11 @@ RegisterCommand(Config.Command, function()
         })
     end)
 
+end, false)
+
+-- Admin command to list all existing stashes.
+RegisterCommand(Config.StashListCommand or 'stashlist', function()
+    TriggerServerEvent('pc-stashcreator:server:GetStashList')
 end, false)
 
 -- =====================================================================

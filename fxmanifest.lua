@@ -24,5 +24,5 @@ dependencies {
     'qs-inventory',
     'ox_lib',
     'qb-target',
-    'pc-advencedcoords',
+    'pc-advancedcoords',
 }
