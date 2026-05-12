@@ -1,7 +1,7 @@
 fx_version 'cerulean'
 game 'gta5'
 
-author 'Flitcher'
+author 'Pulsar'
 description 'Stash Creator Script'
 version '1.0.0'
 
@@ -24,5 +24,5 @@ dependencies {
     'qs-inventory',
     'ox_lib',
     'qb-target',
-    'pc-advancedcoords',
+    'pulsar-advancedcoords',
 }

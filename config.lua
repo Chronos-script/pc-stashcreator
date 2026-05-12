@@ -16,7 +16,7 @@ Config.AdminGroups = { 'admin', 'god' }
 -- Existing SQL table used by your server for stash metadata.
 -- The script will read from this table only when stashes.json is empty.
 -- Set to nil/'' to disable DB import.
-Config.StashDbTable = 'pc_stashcreator_stashes'
+Config.StashDbTable = 'pulsar_stashcreator_stashes'
 
 -- qs-inventory stash table and column used for delete cleanup.
 -- When deleting from /stashlist, rows matching stashId are removed from this table.

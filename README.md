@@ -1,4 +1,4 @@
-# pc-stashcreator
+# Pulsar Script
 
 An in-game stash creation tool for **QBCore** servers.  
 Admins can place new stashes anywhere in the world through an interactive UI, without ever touching a config file or restarting the server.
@@ -12,7 +12,7 @@ Admins can place new stashes anywhere in the world through an interactive UI, wi
   - **Standard** – a single shared inventory for everyone
   - **Personal** – one private inventory per player (same physical spot, isolated per `citizenid`)
   - **Locker** – players pick a number (1-100); each number is a distinct inventory automatically created on first use
-- **Coordinate picker** via `pc-advencedcoords` — click anywhere in the world to place the stash
+- **Coordinate picker** via `pulsar-advencedcoords` — click anywhere in the world to place the stash
 - **Job restriction** — optionally lock a stash to a specific job (enforced server-side)
 - **qb-target** interaction zone spawned automatically at the chosen position
 - **Persistent storage** — stashes are saved to `stashes.json` and restored on every server restart (no database required)
@@ -29,21 +29,21 @@ Admins can place new stashes anywhere in the world through an interactive UI, wi
 | [qs-inventory](https://docs.quasar-store.com/) | Inventory system — stash registration & opening |
 | [ox_lib](https://github.com/overextended/ox_lib) | UI dialogs & notifications |
 | [qb-target](https://github.com/qbcore-framework/qb-target) | World interaction zones |
-| [pc-advencedcoords](../pc-advencedcoords) | In-world coordinate picker |
+| [pulsar-advencedcoords](../pulsar-advencedcoords) | In-world coordinate picker |
 
-All dependencies must be **started before** `pc-stashcreator` in your `server.cfg`.
+All dependencies must be **started before** `pulsar-stashcreator` in your `server.cfg`.
 
 ---
 
 ## Installation
 
-1. Drop the `pc-stashcreator` folder into your `resources` directory.
+1. Drop the `pulsar-stashcreator` folder into your `resources` directory.
 2. Add the following line to your `server.cfg` **after** all dependencies:
    ```
-   ensure pc-stashcreator
+   ensure pulsar-stashcreator
    ```
 3. Make sure all dependencies listed above are also ensured.
-4. Restart the server (or `refresh` + `ensure pc-stashcreator`).
+4. Restart the server (or `refresh` + `ensure pulsar-stashcreator`).
 
 ---
 
@@ -96,7 +96,7 @@ The check is also performed on the **server** side, so a player cannot bypass it
    | **Number of Slots** | How many inventory slots the stash has |
    | **Max Weight** | Maximum total weight in grams |
    | **Job Restriction** | Job name to restrict access (leave empty for no restriction) |
-3. After confirming, a notification tells you to **click a location in the world** using the `pc-advencedcoords` picker.
+3. After confirming, a notification tells you to **click a location in the world** using the `pulsar-advencedcoords` picker.
 4. The stash is created instantly — no restart needed. All online players immediately see the new interaction zone.
 
 ### Opening a stash (any player)
@@ -153,12 +153,12 @@ To **delete a stash**, remove its entry from `stashes.json` while the resource i
 
 | Event | Side | Description |
 |---|---|---|
-| `pc-stashcreator:server:GetStashes` | Server | Client requests the full stash list on connect |
-| `pc-stashcreator:server:CreateStash` | Server | Admin submits a new stash definition |
-| `pc-stashcreator:server:OpenStash` | Server | Player requests to open a stash (permission + type resolution) |
-| `pc-stashcreator:client:LoadStashes` | Client | Server sends the full stash list to a specific client |
-| `pc-stashcreator:client:AddStash` | Client | Server broadcasts a newly created stash to all clients |
-| `pc-stashcreator:client:OpenStashInventory` | Client | Server tells the client to open the qs-inventory UI |
+| `pulsar-stashcreator:server:GetStashes` | Server | Client requests the full stash list on connect |
+| `pulsar-stashcreator:server:CreateStash` | Server | Admin submits a new stash definition |
+| `pulsar-stashcreator:server:OpenStash` | Server | Player requests to open a stash (permission + type resolution) |
+| `pulsar-stashcreator:client:LoadStashes` | Client | Server sends the full stash list to a specific client |
+| `pulsar-stashcreator:client:AddStash` | Client | Server broadcasts a newly created stash to all clients |
+| `pulsar-stashcreator:client:OpenStashInventory` | Client | Server tells the client to open the qs-inventory UI |
 
 ---
 
@@ -185,7 +185,7 @@ TriggerEvent('inventory:client:SetCurrentStash', stashId)
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | `/createstash` does nothing | Player group not in `Config.AdminGroups` | Add the group or change the player's group in QBCore |
-| Stash zone not appearing | `pc-advencedcoords` returned `nil` | Make sure the resource is started and working correctly |
+| Stash zone not appearing | `pulsar-advencedcoords` returned `nil` | Make sure the resource is started and working correctly |
 | Stash disappears after restart | `stashes.json` was missing or corrupted | Check the server console for load errors |
 | "This stash no longer exists" | `stashes.json` was modified manually | Ensure the JSON is valid and the `id` field is intact |
 | Inventory doesn't open | `qs-inventory` not started | Ensure load order in `server.cfg` |

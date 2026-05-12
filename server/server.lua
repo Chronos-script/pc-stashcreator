@@ -43,7 +43,7 @@ local function LoadStashes()
     StashRegistry = {}
 
     if GetResourceState('oxmysql') ~= 'started' or not MySQL then
-        print('[pc-stashcreator] oxmysql not started, stash metadata cannot be loaded.')
+        print('[pulsar-stashcreator] oxmysql not started, stash metadata cannot be loaded.')
         return
     end
 
@@ -52,7 +52,7 @@ local function LoadStashes()
     end)
 
     if not ok or type(rows) ~= 'table' then
-        print(('[pc-stashcreator] Failed to load stash metadata from table "%s".'):format(STASH_DB_TABLE))
+        print(('[pulsar-stashcreator] Failed to load stash metadata from table "%s".'):format(STASH_DB_TABLE))
         return
     end
 
@@ -60,7 +60,7 @@ local function LoadStashes()
         StashRegistry[#StashRegistry + 1] = NormalizeStash(rows[i])
     end
 
-    print(('[pc-stashcreator] Loaded %d stash(es) from DB table "%s".'):format(#StashRegistry, STASH_DB_TABLE))
+    print(('[pulsar-stashcreator] Loaded %d stash(es) from DB table "%s".'):format(#StashRegistry, STASH_DB_TABLE))
 end
 
 --- Writes/updates one stash metadata row to the existing DB table.
@@ -196,14 +196,14 @@ end
 
 --- Sends the full stash list to the requesting client so it can build
 --- qb-target interaction zones at the correct world positions.
-RegisterNetEvent('pc-stashcreator:server:GetStashes', function()
+RegisterNetEvent('pulsar-stashcreator:server:GetStashes', function()
     local src = source
-    TriggerClientEvent('pc-stashcreator:client:LoadStashes', src, StashRegistry)
+    TriggerClientEvent('pulsar-stashcreator:client:LoadStashes', src, StashRegistry)
 end)
 
 --- Sends a formatted list of all created stashes to an admin client.
 --- This is used by /stashlist to inspect existing stash definitions.
-RegisterNetEvent('pc-stashcreator:server:GetStashList', function()
+RegisterNetEvent('pulsar-stashcreator:server:GetStashList', function()
     local src = source
 
     if not IsAdmin(src) then
@@ -211,11 +211,11 @@ RegisterNetEvent('pc-stashcreator:server:GetStashList', function()
         return
     end
 
-    TriggerClientEvent('pc-stashcreator:client:ShowStashList', src, GetInventoryStashList())
+    TriggerClientEvent('pulsar-stashcreator:client:ShowStashList', src, GetInventoryStashList())
 end)
 
 --- Deletes one stash from DB + memory and removes its zone client-side.
-RegisterNetEvent('pc-stashcreator:server:DeleteStash', function(stashId)
+RegisterNetEvent('pulsar-stashcreator:server:DeleteStash', function(stashId)
     local src = source
 
     if not IsAdmin(src) then
@@ -251,8 +251,8 @@ RegisterNetEvent('pc-stashcreator:server:DeleteStash', function(stashId)
         end)
     end
 
-    TriggerClientEvent('pc-stashcreator:client:RemoveStash', -1, stashId)
-    TriggerClientEvent('pc-stashcreator:client:ShowStashList', src, GetInventoryStashList())
+    TriggerClientEvent('pulsar-stashcreator:client:RemoveStash', -1, stashId)
+    TriggerClientEvent('pulsar-stashcreator:client:ShowStashList', src, GetInventoryStashList())
     TriggerClientEvent('ox_lib:notify', src, {
         type = 'success',
         description = ('Stash "%s" deleted from DB.'):format((stash and stash.name) or stashId),
@@ -262,7 +262,7 @@ end)
 --- Receives a new stash definition from an admin client, validates it,
 --- persists it, registers it with qs-inventory (standard type only),
 --- then broadcasts the new entry to all connected clients.
-RegisterNetEvent('pc-stashcreator:server:CreateStash', function(stashData)
+RegisterNetEvent('pulsar-stashcreator:server:CreateStash', function(stashData)
     local src = source
 
     -- Server-side admin verification (never trust the client alone)
@@ -303,14 +303,14 @@ RegisterNetEvent('pc-stashcreator:server:CreateStash', function(stashData)
     SaveStashMeta(stashData)
 
     -- Push the new zone to every connected client
-    TriggerClientEvent('pc-stashcreator:client:AddStash', -1, stashData)
+    TriggerClientEvent('pulsar-stashcreator:client:AddStash', -1, stashData)
 
     TriggerClientEvent('ox_lib:notify', src, {
         type        = 'success',
         description = ('Stash "%s" created successfully!'):format(stashData.name),
     })
 
-    print(('[pc-stashcreator] %s created stash: %s (type: %s)'):format(
+    print(('[pulsar-stashcreator] %s created stash: %s (type: %s)'):format(
         Player.PlayerData.citizenid, stashId, stashData.type
     ))
 end)
@@ -319,7 +319,7 @@ end)
 --- Enforces job restrictions, builds the final stash ID depending on type,
 --- registers it with qs-inventory for the requesting player, then signals
 --- the client to open the inventory UI.
-RegisterNetEvent('pc-stashcreator:server:OpenStash', function(baseStashId, stashType, lockerNum)
+RegisterNetEvent('pulsar-stashcreator:server:OpenStash', function(baseStashId, stashType, lockerNum)
     local src    = source
     local Player = QBCore.Functions.GetPlayer(src)
     if not Player then return end
@@ -363,5 +363,5 @@ RegisterNetEvent('pc-stashcreator:server:OpenStash', function(baseStashId, stash
     exports['qs-inventory']:RegisterStash(src, finalStashId, baseStash.slots, baseStash.weight)
 
     -- Tell the client to trigger the qs-inventory open events
-    TriggerClientEvent('pc-stashcreator:client:OpenStashInventory', src, finalStashId)
+    TriggerClientEvent('pulsar-stashcreator:client:OpenStashInventory', src, finalStashId)
 end)

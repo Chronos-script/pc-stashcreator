@@ -37,7 +37,7 @@ local function CreateStashTargetZone(stash)
             options = {
                 {
                     type  = 'client',
-                    event = 'pc-stashcreator:client:InteractStash',
+                    event = 'pulsar-stashcreator:client:InteractStash',
                     icon  = Config.TargetIcon,
                     label = stash.name,
                     -- Pass only the ID; full data looked up from cache
@@ -60,7 +60,7 @@ end
 ---   standard → direct open request
 ---   personal → direct open request (server appends citizenid)
 ---   locker   → prompts for a locker number first (ox_lib input)
-AddEventHandler('pc-stashcreator:client:InteractStash', function(data)
+AddEventHandler('pulsar-stashcreator:client:InteractStash', function(data)
     local stash = RegisteredStashes[data.stashId]
     if not stash then return end
 
@@ -84,10 +84,10 @@ AddEventHandler('pc-stashcreator:client:InteractStash', function(data)
             return
         end
 
-        TriggerServerEvent('pc-stashcreator:server:OpenStash', stash.id, stash.type, num)
+        TriggerServerEvent('pulsar-stashcreator:server:OpenStash', stash.id, stash.type, num)
     else
         -- Standard and Personal types go straight to the server
-        TriggerServerEvent('pc-stashcreator:server:OpenStash', stash.id, stash.type, nil)
+        TriggerServerEvent('pulsar-stashcreator:server:OpenStash', stash.id, stash.type, nil)
     end
 end)
 
@@ -98,7 +98,7 @@ end)
 --- Receives the final, resolved stash ID from the server (after the server
 --- has registered it with qs-inventory and verified access rights).
 --- Fires the qs-inventory events to actually open the UI.
-RegisterNetEvent('pc-stashcreator:client:OpenStashInventory', function(finalStashId)
+RegisterNetEvent('pulsar-stashcreator:client:OpenStashInventory', function(finalStashId)
     TriggerServerEvent('inventory:server:OpenInventory', 'stash', finalStashId)
     TriggerEvent('inventory:client:SetCurrentStash', finalStashId)
 end)
@@ -109,7 +109,7 @@ end)
 
 --- Receives the full stash list from the server on connect and rebuilds
 --- all qb-target zones from scratch.
-RegisterNetEvent('pc-stashcreator:client:LoadStashes', function(stashes)
+RegisterNetEvent('pulsar-stashcreator:client:LoadStashes', function(stashes)
     -- Clear previous cache and recreate everything
     RegisteredStashes = {}
     for _, stash in pairs(stashes) do
@@ -120,14 +120,14 @@ end)
 
 --- Receives a single new stash broadcast when an admin creates one at runtime.
 --- Adds it to the local cache and spawns the qb-target zone immediately.
-RegisterNetEvent('pc-stashcreator:client:AddStash', function(stash)
+RegisterNetEvent('pulsar-stashcreator:client:AddStash', function(stash)
     RegisteredStashes[stash.id] = stash
     CreateStashTargetZone(stash)
 end)
 
 --- Removes one stash from local cache and qb-target zone.
 --- Called when an admin deletes a stash from the stash list panel.
-RegisterNetEvent('pc-stashcreator:client:RemoveStash', function(stashId)
+RegisterNetEvent('pulsar-stashcreator:client:RemoveStash', function(stashId)
     if type(stashId) ~= 'string' or stashId == '' then return end
 
     local stash = RegisteredStashes[stashId]
@@ -141,7 +141,7 @@ end)
 
 --- Renders an admin-only list of all created stashes in an ox_lib context.
 --- The list includes type, slots, weight, job restriction and world coords.
-RegisterNetEvent('pc-stashcreator:client:ShowStashList', function(stashes)
+RegisterNetEvent('pulsar-stashcreator:client:ShowStashList', function(stashes)
     if type(stashes) ~= 'table' then return end
 
     if #stashes == 0 then
@@ -195,7 +195,7 @@ RegisterNetEvent('pc-stashcreator:client:ShowStashList', function(stashes)
                 })
 
                 if confirm == 'confirm' then
-                    TriggerServerEvent('pc-stashcreator:server:DeleteStash', stash.id)
+                    TriggerServerEvent('pulsar-stashcreator:server:DeleteStash', stash.id)
                 end
             end,
         }
@@ -215,7 +215,7 @@ end)
 -- =====================================================================
 
 --- Opens an ox_lib input form for the admin to configure the new stash,
---- then calls the pc-advencedcoords export so the admin can click a
+--- then calls the pulsar-advencedcoords export so the admin can click a
 --- position in the world. The collected data is sent to the server.
 RegisterCommand(Config.Command, function()
 
@@ -272,14 +272,14 @@ RegisterCommand(Config.Command, function()
     -- ── Step 2: world coordinate picker ───────────────────────────────
     lib.notify({ type = 'inform', description = '[E] - On a location in the world to place the stash.' })
 
-    exports['pc-advancedcoords']:selectCoords(function(coords)
+    exports['pulsar-advancedcoords']:selectCoords(function(coords)
         if not coords then
             lib.notify({ type = 'error', description = 'Coordinate selection cancelled.' })
             return
         end
 
         -- ── Step 3: send to server ─────────────────────────────────────
-        TriggerServerEvent('pc-stashcreator:server:CreateStash', {
+        TriggerServerEvent('pulsar-stashcreator:server:CreateStash', {
             name           = stashName,
             type           = stashType,
             slots          = stashSlots,
@@ -293,7 +293,7 @@ end, false)
 
 -- Admin command to list all existing stashes.
 RegisterCommand(Config.StashListCommand or 'stashlist', function()
-    TriggerServerEvent('pc-stashcreator:server:GetStashList')
+    TriggerServerEvent('pulsar-stashcreator:server:GetStashList')
 end, false)
 
 -- =====================================================================
@@ -303,5 +303,5 @@ end, false)
 -- Request the stash list from the server as soon as this resource is ready
 AddEventHandler('onClientResourceStart', function(resourceName)
     if resourceName ~= GetCurrentResourceName() then return end
-    TriggerServerEvent('pc-stashcreator:server:GetStashes')
+    TriggerServerEvent('pulsar-stashcreator:server:GetStashes')
 end)
